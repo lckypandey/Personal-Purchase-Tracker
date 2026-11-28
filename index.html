@@ -1,0 +1,2875 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Purchase Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+/* ==================================================
+   THEME VARIABLES — Premium palette
+   ================================================== */
+:root {
+  /* Backgrounds */
+  --bg: #f4f5fb;
+  --bg-tint-1: rgba(99,102,241,0.08);
+  --bg-tint-2: rgba(139,92,246,0.06);
+  --surface: #ffffff;
+  --surface-2: #f7f8fc;
+  --surface-3: #eef0f7;
+  --border: #eaecf2;
+  --border-2: #d8dbe6;
+
+  /* Text */
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --text-light: #94a3b8;
+
+  /* Accent */
+  --accent: #6366f1;
+  --accent-2: #8b5cf6;
+  --accent-grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --accent-hover: #4f46e5;
+  --accent-soft: rgba(99,102,241,0.10);
+  --accent-glow: 0 8px 24px rgba(99,102,241,0.28);
+
+  /* Semantic */
+  --green: #10b981;
+  --green-soft: rgba(16,185,129,0.12);
+  --red: #ef4444;
+  --red-soft: rgba(239,68,68,0.12);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245,158,11,0.14);
+  --orange: #f97316;
+  --orange-soft: rgba(249,115,22,0.14);
+
+  /* Shadows (layered for depth) */
+  --shadow-xs: 0 1px 2px rgba(15,23,42,0.05);
+  --shadow-sm: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+  --shadow:    0 4px 8px rgba(15,23,42,0.05), 0 2px 4px rgba(15,23,42,0.04);
+  --shadow-md: 0 8px 16px rgba(15,23,42,0.06), 0 4px 8px rgba(15,23,42,0.04);
+  --shadow-lg: 0 16px 32px rgba(15,23,42,0.08), 0 6px 12px rgba(15,23,42,0.05);
+  --shadow-xl: 0 24px 48px rgba(15,23,42,0.12), 0 12px 24px rgba(15,23,42,0.06);
+
+  /* Radii */
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+
+  /* Timing */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition: all 0.25s var(--ease);
+
+  /* Glass */
+  --glass-bg: rgba(255,255,255,0.72);
+  --glass-border: rgba(255,255,255,0.55);
+  --glass-overlay: rgba(15,23,42,0.45);
+}
+
+[data-theme="dark"] {
+  --bg: #0a0e1a;
+  --bg-tint-1: rgba(129,140,248,0.14);
+  --bg-tint-2: rgba(167,139,250,0.10);
+  --surface: #141929;
+  --surface-2: #1c2235;
+  --surface-3: #232a41;
+  --border: #242c44;
+  --border-2: #323b58;
+
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-light: #64748b;
+
+  --accent: #818cf8;
+  --accent-2: #a78bfa;
+  --accent-grad: linear-gradient(135deg, #818cf8 0%, #a78bfa 100%);
+  --accent-hover: #a5b4fc;
+  --accent-soft: rgba(129,140,248,0.15);
+  --accent-glow: 0 8px 24px rgba(129,140,248,0.38);
+
+  --green: #34d399;
+  --green-soft: rgba(52,211,153,0.15);
+  --red: #f87171;
+  --red-soft: rgba(248,113,113,0.15);
+  --amber: #fbbf24;
+  --amber-soft: rgba(251,191,36,0.15);
+  --orange: #fb923c;
+  --orange-soft: rgba(251,146,60,0.15);
+
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
+  --shadow:    0 4px 8px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.3);
+  --shadow-md: 0 8px 16px rgba(0,0,0,0.45), 0 4px 8px rgba(0,0,0,0.3);
+  --shadow-lg: 0 16px 32px rgba(0,0,0,0.55), 0 6px 12px rgba(0,0,0,0.35);
+  --shadow-xl: 0 24px 48px rgba(0,0,0,0.65), 0 12px 24px rgba(0,0,0,0.4);
+
+  --glass-bg: rgba(20,25,41,0.72);
+  --glass-border: rgba(255,255,255,0.08);
+  --glass-overlay: rgba(0,0,0,0.65);
+}
+
+/* ==================================================
+   RESET + BASE
+   ================================================== */
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 900px 500px at 0% 0%, var(--bg-tint-1) 0%, transparent 60%),
+    radial-gradient(ellipse 900px 500px at 100% 0%, var(--bg-tint-2) 0%, transparent 60%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100vh;
+  padding-bottom: 90px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 10px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--text-light); }
+::selection { background: var(--accent-soft); color: var(--text); }
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+.hidden { display: none !important; }
+
+/* ==================================================
+   HEADER — Glassmorphism
+   ================================================== */
+#appHeader {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  transition: background 0.35s var(--ease);
+}
+
+.header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { font-size: 26px; flex-shrink: 0; filter: drop-shadow(0 2px 4px rgba(99,102,241,0.25)); }
+#appHeader h1 {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.header-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+/* Icon buttons */
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: var(--transition);
+  flex-shrink: 0;
+  box-shadow: var(--shadow-xs);
+}
+.icon-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn.danger:hover { background: var(--red-soft); border-color: var(--red); }
+
+/* Primary button — gradient */
+.btn-primary {
+  background: var(--accent-grad);
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  transition: var(--transition);
+  box-shadow: var(--accent-glow), 0 1px 3px rgba(99,102,241,0.4);
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.25) 50%, transparent 60%);
+  transform: translateX(-100%);
+  transition: transform 0.6s var(--ease);
+}
+.btn-primary:hover::before { transform: translateX(100%); }
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(99,102,241,0.4), 0 2px 6px rgba(99,102,241,0.3);
+}
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  padding: 9px 18px;
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  transition: var(--transition);
+}
+.btn-secondary:hover { background: var(--surface-2); border-color: var(--border-2); transform: translateY(-1px); }
+
+.btn-small {
+  background: var(--accent-grad);
+  color: #fff;
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: var(--transition);
+  box-shadow: 0 2px 6px rgba(99,102,241,0.25);
+}
+.btn-small:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(99,102,241,0.35); }
+.btn-small.danger { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 2px 6px rgba(239,68,68,0.3); }
+
+/* ==================================================
+   BANNER
+   ================================================== */
+.banner {
+  background: var(--amber-soft);
+  border-left: 4px solid var(--amber);
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  flex-wrap: wrap;
+  color: var(--text);
+}
+.banner span { flex: 1; min-width: 150px; }
+
+/* ==================================================
+   FILTER BAR — Glassmorphism
+   ================================================== */
+#filterBar {
+  display: flex;
+  gap: 8px;
+  padding: 12px 18px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  align-items: center;
+  position: sticky;
+  top: 62px;
+  z-index: 40;
+  transition: background 0.35s var(--ease);
+}
+.search-wrap { position: relative; flex: 1; min-width: 200px; }
+.search-wrap input {
+  width: 100%;
+  padding: 10px 14px 10px 38px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 14px;
+  outline: none;
+  transition: var(--transition);
+  box-shadow: var(--shadow-xs);
+}
+.search-wrap input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.filter-select {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13px;
+  outline: none;
+  max-width: 150px;
+  transition: var(--transition);
+  box-shadow: var(--shadow-xs);
+  font-weight: 600;
+  color: var(--text);
+}
+.filter-select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.filter-select:hover { border-color: var(--border-2); }
+
+/* ==================================================
+   CHIPS
+   ================================================== */
+.chips-bar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 18px;
+  overflow-x: auto;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: thin;
+  transition: background 0.35s var(--ease);
+}
+.chips-bar:empty { display: none; }
+.chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: var(--transition);
+  color: var(--text-muted);
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+.chip.active {
+  background: var(--accent-grad);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(99,102,241,0.35);
+}
+
+/* ==================================================
+   BULK BAR
+   ================================================== */
+.bulk-bar {
+  background: var(--accent-soft);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--accent);
+  animation: slideDown 0.25s var(--ease-out);
+}
+.bulk-bar span { font-weight: 700; color: var(--accent); font-size: 13px; }
+@keyframes slideDown { from { transform: translateY(-8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* ==================================================
+   MAIN
+   ================================================== */
+#mainContent { padding: 18px; max-width: 1400px; margin: 0 auto; }
+
+/* ==================================================
+   SECTIONS
+   ================================================== */
+.item-section { margin-bottom: 28px; }
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  user-select: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-xs);
+  transition: var(--transition);
+}
+.section-header:hover {
+  box-shadow: var(--shadow-sm);
+  border-color: var(--border-2);
+  transform: translateY(-1px);
+}
+.section-header h2 {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-header .count {
+  color: var(--text-light);
+  font-weight: 700;
+  font-size: 12px;
+  background: var(--surface-2);
+  padding: 3px 9px;
+  border-radius: 10px;
+  margin-left: 2px;
+}
+.chevron {
+  font-size: 11px;
+  transition: transform 0.3s var(--spring), color 0.2s;
+  color: var(--text-muted);
+}
+.purchased-section .section-header h2 { color: var(--text-muted); }
+
+/* ==================================================
+   CARDS GRID
+   ================================================== */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+/* Card entry animation */
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.cards-grid .card { animation: cardIn 0.45s var(--ease-out) backwards; }
+.cards-grid .card:nth-child(1) { animation-delay: 0.00s; }
+.cards-grid .card:nth-child(2) { animation-delay: 0.05s; }
+.cards-grid .card:nth-child(3) { animation-delay: 0.10s; }
+.cards-grid .card:nth-child(4) { animation-delay: 0.15s; }
+.cards-grid .card:nth-child(5) { animation-delay: 0.20s; }
+.cards-grid .card:nth-child(6) { animation-delay: 0.25s; }
+.cards-grid .card:nth-child(n+7) { animation-delay: 0.30s; }
+
+/* ==================================================
+   CARD
+   ================================================== */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  display: flex;
+  gap: 14px;
+  position: relative;
+  transition: var(--transition);
+  cursor: pointer;
+}
+.card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--accent);
+  transform: translateY(-3px);
+}
+.card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-md);
+}
+.card.purchased { opacity: 0.72; }
+.card.purchased:hover { opacity: 0.9; }
+.card.purchased .card-title,
+.card.purchased .price-val {
+  text-decoration: line-through;
+  text-decoration-color: var(--text-muted);
+  color: var(--text-muted);
+}
+.card.purchased .card-body { filter: blur(0.3px); }
+
+/* Checkbox */
+.card-check { position: absolute; top: 12px; right: 12px; z-index: 2; }
+.card-check input {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--accent);
+  transition: transform 0.15s var(--spring);
+}
+.card-check input:hover { transform: scale(1.15); }
+
+/* Thumbnail */
+.card-thumb {
+  width: 76px;
+  height: 76px;
+  min-width: 76px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: var(--transition);
+  box-shadow: var(--shadow-xs);
+}
+.card-thumb:hover { transform: scale(1.04); box-shadow: var(--shadow-sm); }
+.card-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb-placeholder { font-size: 30px; opacity: 0.4; }
+.photo-count {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  font-weight: 800;
+}
+
+/* Card body */
+.card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding-right: 22px; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  word-break: break-word;
+  flex: 1;
+  min-width: 0;
+  letter-spacing: -0.01em;
+}
+
+/* Priority badge */
+.priority-badge {
+  font-size: 10px;
+  padding: 4px 9px;
+  border-radius: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+.priority-high { background: var(--green-soft); color: var(--green); border: 1px solid rgba(16,185,129,0.25); }
+.priority-medium { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245,158,11,0.25); }
+.priority-low { background: var(--orange-soft); color: var(--orange); border: 1px solid rgba(249,115,22,0.25); }
+
+/* Category chip */
+.category-chip {
+  display: inline-block;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+/* Price row */
+.price-row { display: flex; gap: 8px; margin-top: 2px; }
+.price-cell {
+  flex: 1;
+  background: var(--surface-2);
+  padding: 8px 10px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid transparent;
+  transition: var(--transition);
+}
+.price-cell.cheaper {
+  border-color: var(--green);
+  background: var(--green-soft);
+  box-shadow: 0 0 0 1px var(--green-soft);
+}
+.price-cell.cheaper .price-val { color: var(--green); font-weight: 800; }
+.price-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+.price-val { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+
+.add-price-inline {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  transition: var(--transition);
+}
+.add-price-inline:hover { background: var(--accent); color: #fff; }
+.inline-price-input {
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 13px;
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Price diff */
+.price-diff {
+  background: var(--surface-2);
+  padding: 8px 10px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  border: 1px dashed var(--border);
+}
+.diff-row { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.diff-label {
+  font-weight: 800;
+  color: var(--text-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.diff-good { color: var(--green); font-weight: 800; }
+.diff-bad { color: var(--red); font-weight: 800; }
+.diff-same { color: var(--amber); font-weight: 800; }
+.diff-neutral { color: var(--text-muted); }
+
+.purchase-info {
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 6px 0 2px;
+  border-top: 1px dashed var(--border);
+}
+.purchase-info strong { color: var(--text); text-transform: capitalize; font-weight: 700; }
+
+/* Card actions */
+.card-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: auto; padding-top: 2px; }
+.card-actions .icon-btn { width: 32px; height: 32px; font-size: 13px; border-radius: 9px; }
+
+/* ==================================================
+   EMPTY STATE
+   ================================================== */
+.empty-state {
+  text-align: center;
+  padding: 56px 24px;
+  color: var(--text-muted);
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 2px dashed var(--border);
+  margin: 20px 0;
+  transition: var(--transition);
+}
+.empty-state .emoji { font-size: 52px; margin-bottom: 14px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.08)); }
+.empty-state h3 { font-size: 17px; color: var(--text); margin-bottom: 6px; font-weight: 800; letter-spacing: -0.01em; }
+.empty-state p { font-size: 14px; }
+.empty-state.small { padding: 28px; }
+
+/* ==================================================
+   TAB BAR — Glassmorphism
+   ================================================== */
+#tabBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 6px;
+  box-shadow: 0 -4px 24px rgba(0,0,0,0.06);
+  transition: background 0.35s var(--ease);
+}
+.tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  transition: var(--transition);
+  position: relative;
+}
+.tab-btn:hover { color: var(--text); background: var(--surface-2); }
+.tab-btn.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.tab-icon { font-size: 19px; transition: transform 0.25s var(--spring); }
+.tab-btn.active .tab-icon { transform: scale(1.15); }
+.tab-badge {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 24px);
+  min-width: 17px;
+  height: 17px;
+  border-radius: 9px;
+  background: var(--accent-grad);
+  color: #fff;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(99,102,241,0.4);
+}
+.tab-badge:empty, .tab-badge[data-count="0"] { display: none; }
+
+/* ==================================================
+   MODALS — Backdrop blur + spring entry
+   ================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--glass-overlay);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: backdropIn 0.2s var(--ease);
+  overflow-y: auto;
+}
+.modal-backdrop.fullscreen { padding: 0; }
+@keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-xl);
+  animation: modalIn 0.32s var(--spring);
+  position: relative;
+  border: 1px solid var(--border);
+}
+.modal.wide { max-width: 720px; }
+.modal.fullscreen {
+  max-width: none;
+  max-height: 100vh;
+  height: 100vh;
+  border-radius: 0;
+  background: #000;
+  border: none;
+}
+@keyframes modalIn {
+  from { transform: translateY(24px) scale(0.96); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 2;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.modal-header h2 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 16px 18px;
+  border-top: 1px solid var(--border);
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* ==================================================
+   FORM
+   ================================================== */
+.item-form { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 7px; position: relative; }
+.field > span {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.field input, .field textarea, .field select {
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 14px;
+  outline: none;
+  transition: var(--transition);
+  width: 100%;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.segmented {
+  display: flex;
+  background: var(--surface-2);
+  border-radius: 11px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  gap: 3px;
+}
+.seg-btn {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: var(--transition);
+}
+.seg-btn:hover { color: var(--text); }
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.url-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+.url-row input { flex: 1; }
+.url-row button {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-weight: 800;
+  font-size: 16px;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+.url-row button:hover { background: var(--red); color: #fff; }
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.photo-item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--surface-2);
+  box-shadow: var(--shadow-xs);
+}
+.photo-item img { width: 100%; height: 100%; object-fit: cover; }
+.photo-remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+.photo-remove:hover { background: var(--red); transform: scale(1.1); }
+.photo-nav { position: absolute; bottom: 5px; left: 5px; display: flex; gap: 3px; }
+.photo-nav button {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+.photo-nav button:hover { background: var(--accent); }
+
+/* ==================================================
+   PURCHASE MODAL
+   ================================================== */
+.purchase-form { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.purchase-q { font-size: 16px; font-weight: 800; text-align: center; letter-spacing: -0.01em; }
+
+.source-buttons { display: flex; gap: 12px; }
+.source-btn {
+  flex: 1;
+  padding: 16px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  font-weight: 700;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  color: var(--text);
+}
+.source-btn:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.source-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.toggle-row {
+  display: flex;
+  gap: 6px;
+  background: var(--surface-2);
+  padding: 4px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+}
+.toggle-btn {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: var(--transition);
+}
+.toggle-btn:hover { color: var(--text); }
+.toggle-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+#dtManual { display: flex; gap: 8px; margin-top: 8px; }
+#dtManual input {
+  flex: 1;
+  padding: 9px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  transition: var(--transition);
+  outline: none;
+}
+#dtManual input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* ==================================================
+   PHOTO VIEWER
+   ================================================== */
+.viewer-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  position: relative;
+  background: #000;
+  animation: viewerIn 0.3s var(--ease-out);
+}
+@keyframes viewerIn { from { opacity: 0; } to { opacity: 1; } }
+.viewer-body img {
+  max-width: 100%;
+  max-height: 100vh;
+  object-fit: contain;
+  user-select: none;
+  animation: imgIn 0.4s var(--ease-out);
+}
+@keyframes imgIn { from { opacity: 0.6; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+.viewer-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 22px;
+  z-index: 3;
+  transition: var(--transition);
+}
+.viewer-close:hover { background: rgba(255,255,255,0.3); transform: rotate(90deg); }
+
+.viewer-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  z-index: 2;
+}
+.viewer-nav:hover { background: rgba(255,255,255,0.3); transform: translateY(-50%) scale(1.1); }
+.viewer-nav.left { left: 18px; }
+.viewer-nav.right { right: 18px; }
+
+.viewer-counter {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(10px);
+  padding: 8px 16px;
+  border-radius: 18px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.viewer-dots {
+  position: absolute;
+  bottom: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+.viewer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+  transition: var(--transition);
+  cursor: pointer;
+}
+.viewer-dot:hover { background: rgba(255,255,255,0.7); }
+.viewer-dot.active { background: #fff; transform: scale(1.4); box-shadow: 0 0 8px rgba(255,255,255,0.6); }
+
+/* ==================================================
+   COMPARE
+   ================================================== */
+.compare-row {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+  align-items: center;
+  margin-bottom: 12px;
+  animation: cardIn 0.4s var(--ease-out) backwards;
+}
+.compare-row:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: var(--accent); }
+.compare-row.purchased { opacity: 0.72; }
+.compare-row.purchased:hover { opacity: 0.9; }
+.compare-row.purchased .compare-name {
+  text-decoration: line-through;
+  text-decoration-color: var(--text-muted);
+  color: var(--text-muted);
+}
+
+.compare-thumb {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-xs);
+}
+.compare-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.compare-body { flex: 1; min-width: 0; }
+.compare-name {
+  font-weight: 800;
+  font-size: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  letter-spacing: -0.01em;
+}
+.compare-prices {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.compare-prices .online, .compare-prices .market {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.compare-prices .cheaper { color: var(--green); font-weight: 800; background: var(--green-soft); }
+.compare-verdict { font-size: 12px; margin-top: 6px; font-weight: 700; }
+
+.verdict-good { color: var(--green); }
+.verdict-bad { color: var(--red); }
+.verdict-amber { color: var(--amber); }
+.verdict-neutral { color: var(--text-muted); }
+
+.pct-badge {
+  padding: 3px 9px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pct-good { background: var(--green-soft); color: var(--green); }
+.pct-bad { background: var(--red-soft); color: var(--red); }
+.pct-amber { background: var(--amber-soft); color: var(--amber); }
+.pct-neutral { background: var(--surface-2); color: var(--text-muted); }
+
+/* ==================================================
+   INSIGHTS
+   ================================================== */
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.stat-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent-grad);
+  opacity: 0.6;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 800;
+}
+.stat-value {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.stat-card.stat-good::before { background: linear-gradient(135deg, #10b981, #059669); }
+.stat-card.stat-good .stat-value {
+  background: linear-gradient(135deg, #10b981, #059669);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.chart-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+  transition: var(--transition);
+}
+.chart-card:hover { box-shadow: var(--shadow-md); }
+.chart-card h3 {
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 14px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.chart-wrap {
+  position: relative;
+  height: 230px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chart-wrap.wide { height: 300px; }
+
+.total-box {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 20px;
+  border: 2px solid transparent;
+  background-image:
+    linear-gradient(var(--surface), var(--surface)),
+    var(--accent-grad);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 18px;
+  position: relative;
+}
+.total-box h3 {
+  font-size: 13px;
+  font-weight: 900;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.total-rows { display: flex; flex-direction: column; gap: 4px; }
+.total-rows > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  transition: var(--transition);
+}
+.total-rows > div:last-child { border-bottom: none; }
+.total-rows > div:hover { padding-left: 6px; }
+.total-rows span { color: var(--text-muted); font-weight: 600; }
+.total-rows strong { font-weight: 800; letter-spacing: -0.01em; }
+
+/* ==================================================
+   TOASTS — Smooth, premium, auto-dismiss 5s
+   ================================================== */
+#toastRoot {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  pointer-events: none;
+}
+.toast {
+  background: var(--text);
+  color: var(--bg);
+  padding: 12px 20px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--shadow-xl);
+  max-width: calc(100vw - 32px);
+  transform: translateY(24px) scale(0.95);
+  opacity: 0;
+  transition: transform 0.4s var(--spring), opacity 0.3s var(--ease);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  letter-spacing: -0.01em;
+  backdrop-filter: blur(10px);
+}
+.toast.show { transform: translateY(0) scale(1); opacity: 1; }
+.toast-error { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+.toast-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+.toast-with-action button {
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 800;
+  margin-left: 4px;
+  transition: var(--transition);
+}
+.toast-with-action button:hover { background: rgba(255,255,255,0.35); transform: scale(1.05); }
+
+/* ==================================================
+   SETTINGS
+   ================================================== */
+.settings-form { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-label { font-weight: 700; font-size: 14px; }
+.setting-desc { font-size: 12px; color: var(--text-muted); }
+.settings-form select,
+.settings-form input {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 14px;
+  max-width: 160px;
+  transition: var(--transition);
+  outline: none;
+}
+.settings-form select:focus,
+.settings-form input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* ==================================================
+   PRINT
+   ================================================== */
+@media print {
+  #appHeader, #filterBar, #tabBar, .card-actions, .bulk-bar,
+  .card-check, #categoryChips, .banner, .chips-bar { display: none !important; }
+  body {
+    background: #fff;
+    background-image: none;
+    color: #000;
+    padding-bottom: 0;
+  }
+  .card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+  .card.purchased { opacity: 1; }
+  #mainContent { padding: 0; }
+}
+
+/* ==================================================
+   RESPONSIVE
+   ================================================== */
+@media (max-width: 600px) {
+  body { padding-bottom: 88px; }
+  #appHeader { padding: 10px 14px; }
+  #appHeader h1 { font-size: 15px; }
+  .icon-btn { width: 34px; height: 34px; font-size: 14px; border-radius: 10px; }
+  .btn-primary { padding: 7px 14px; font-size: 13px; border-radius: 10px; }
+  #filterBar { top: 56px; padding: 10px 14px; gap: 8px; }
+  .filter-select { max-width: 112px; font-size: 12px; padding: 8px 8px; }
+  .search-wrap input { padding: 9px 12px 9px 34px; font-size: 13px; }
+  #mainContent { padding: 14px; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .field-row { grid-template-columns: 1fr; }
+  .tab-btn { font-size: 10px; padding: 6px 2px; }
+  .tab-icon { font-size: 17px; }
+  .tab-badge { right: calc(50% - 20px); }
+  .chart-wrap.wide { height: 240px; }
+  .insights-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-value { font-size: 22px; }
+  .modal { max-height: 96vh; }
+  .section-header { padding: 10px 14px; }
+  .section-header h2 { font-size: 14px; }
+  .toast { bottom: auto; top: 80px; }
+}
+
+@media (min-width: 900px) {
+  #tabBar {
+    position: static;
+    border-top: none;
+    border-bottom: 1px solid var(--border);
+    box-shadow: none;
+    padding: 6px 20px;
+    justify-content: center;
+    gap: 10px;
+    max-width: 1400px;
+    margin: 0 auto;
+    background: var(--glass-bg);
+  }
+  .tab-btn {
+    flex: 0 0 auto;
+    flex-direction: row;
+    gap: 8px;
+    padding: 10px 20px;
+    font-size: 13px;
+    border-radius: 12px;
+  }
+  .tab-icon { font-size: 15px; }
+  .tab-badge { position: static; margin-left: 2px; }
+  #appHeader h1 { font-size: 20px; }
+  .logo { font-size: 28px; }
+  body { padding-bottom: 0; }
+  .empty-state { margin: 40px auto; max-width: 520px; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header id="appHeader">
+    <div class="header-left">
+      <div class="logo">🛒</div>
+      <h1>Purchase Tracker</h1>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
+      <button class="icon-btn" id="settingsBtn" title="Settings">⚙️</button>
+      <button class="icon-btn" id="shareBtn" title="Share as image">📸</button>
+      <button class="icon-btn" id="exportBtn" title="Export JSON">⬇️</button>
+      <button class="icon-btn" id="importBtn" title="Import JSON">⬆️</button>
+      <button class="btn-primary" id="addBtn">+ Add</button>
+    </div>
+  </header>
+
+  <div id="backupBanner" class="banner hidden">
+    <span>⚠️ It's been a while since your last backup. Export your data?</span>
+    <button class="btn-small" id="bannerExportBtn">Export now</button>
+    <button class="icon-btn" id="bannerCloseBtn" style="width:28px;height:28px">×</button>
+  </div>
+
+  <div id="filterBar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search items..." />
+    </div>
+    <select id="categoryFilter" class="filter-select"><option value="all">All categories</option></select>
+    <select id="statusFilter" class="filter-select">
+      <option value="all">All status</option>
+      <option value="pending">Pending</option>
+      <option value="purchased">Purchased</option>
+    </select>
+    <select id="priorityFilter" class="filter-select">
+      <option value="all">All priority</option>
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+    </select>
+    <select id="sortFilter" class="filter-select">
+      <option value="newest">Newest</option>
+      <option value="oldest">Oldest</option>
+      <option value="price-asc">Price ↑</option>
+      <option value="price-desc">Price ↓</option>
+      <option value="priority">Priority</option>
+    </select>
+    <button class="btn-small hidden" id="clearFiltersBtn" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border)">Clear filters</button>
+  </div>
+
+  <div id="categoryChips" class="chips-bar"></div>
+
+  <div id="bulkBar" class="bulk-bar hidden">
+    <span><span id="bulkCount">0</span> selected</span>
+    <button class="btn-small" id="bulkPurchaseBtn">Mark Purchased</button>
+    <button class="btn-small" id="bulkUndoBtn">Move to To Buy</button>
+    <button class="btn-small danger" id="bulkDeleteBtn">Delete</button>
+    <button class="icon-btn" id="bulkClearBtn" style="width:28px;height:28px;margin-left:auto">×</button>
+  </div>
+
+  <main id="mainContent"></main>
+
+  <nav id="tabBar">
+    <button class="tab-btn active" data-tab="all"><span class="tab-icon">📋</span><span>All Items</span></button>
+    <button class="tab-btn" data-tab="tobuy"><span class="tab-icon">🛍️</span><span>To Buy</span><span class="tab-badge" id="badgeTobuy"></span></button>
+    <button class="tab-btn" data-tab="purchased"><span class="tab-icon">✅</span><span>Purchased</span><span class="tab-badge" id="badgePurchased"></span></button>
+    <button class="tab-btn" data-tab="compare"><span class="tab-icon">⚖️</span><span>Compare</span></button>
+    <button class="tab-btn" data-tab="insights"><span class="tab-icon">📊</span><span>Insights</span></button>
+  </nav>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+<input type="file" id="importFileInput" accept=".json,application/json" hidden />
+
+<script>
+/* ============================================================
+   PERSONAL PURCHASE TRACKER — Full app script
+   ============================================================ */
+
+// ---------- UTILITIES ----------
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const esc = s => s==null?'':String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const state = {
+  items: [],
+  settings: { theme:'light', currency:'₹', threshold:5, lastExport:null },
+  photoCache: {},
+  activeTab: 'all',
+  filters: { search:'', category:'all', status:'all', priority:'all', sort:'newest' },
+  selected: new Set(),
+  collapsed: {},
+  charts: {},
+  formPhotos: [],
+  formUrls: [],
+  editId: null
+};
+
+const ITEMS_KEY = 'ppt_items_v1';
+const SETTINGS_KEY = 'ppt_settings_v1';
+
+// ---------- STORAGE ----------
+function saveItems() {
+  try { localStorage.setItem(ITEMS_KEY, JSON.stringify(state.items)); }
+  catch(e) { toast('Storage full! Try exporting.', 'error'); console.error(e); }
+}
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); } catch(e){}
+}
+function loadLocal() {
+  try { state.items = JSON.parse(localStorage.getItem(ITEMS_KEY) || '[]'); if(!Array.isArray(state.items)) state.items=[]; }
+  catch { state.items = []; }
+  try { Object.assign(state.settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch {}
+}
+
+// ---------- INDEXEDDB ----------
+let dbPromise = null;
+function getDB() {
+  if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open('ppt_db', 1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos');
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+async function loadAllPhotos() {
+  const db = await getDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('photos','readonly'), store = tx.objectStore('photos');
+    const result = {}, req = store.openCursor();
+    req.onsuccess = e => {
+      const c = e.target.result;
+      if (c) { result[c.key] = c.value; c.continue(); } else res(result);
+    };
+    req.onerror = () => rej(req.error);
+  });
+}
+async function putPhoto(id, data) {
+  const db = await getDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('photos','readwrite');
+    tx.objectStore('photos').put(data, id);
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+  });
+}
+async function delPhoto(id) {
+  const db = await getDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('photos','readwrite');
+    tx.objectStore('photos').delete(id);
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+  });
+}
+async function clearAllPhotos() {
+  const db = await getDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('photos','readwrite');
+    tx.objectStore('photos').clear();
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+  });
+}
+
+// ---------- FORMAT ----------
+function money(n) {
+  if (n === null || n === undefined || n === '' || isNaN(n)) return '—';
+  return state.settings.currency + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' });
+}
+
+// ---------- TOASTS ----------
+function toast(msg, type='info', dur=2800) {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  $('#toastRoot').appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 250); }, dur);
+}
+function toastWithAction(msg, label, onAction, dur=5000, onExpire=null) {
+  const el = document.createElement('div');
+  el.className = 'toast toast-with-action';
+  el.innerHTML = `<span>${esc(msg)}</span><button>${esc(label)}</button>`;
+  $('#toastRoot').appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  let done = false;
+  const finish = () => { if(done) return; done=true; el.classList.remove('show'); setTimeout(()=>el.remove(),250); };
+  el.querySelector('button').addEventListener('click', () => { if(done) return; done=true; onAction && onAction(); finish(); });
+  setTimeout(() => { if(!done){ done=true; onExpire && onExpire(); finish(); } }, dur);
+}
+
+// ---------- COMPRESSION ----------
+function compressImage(file, maxDim=1200, quality=0.75) {
+  return new Promise((res, rej) => {
+    if (!file.type.startsWith('image/')) return rej(new Error('Not an image'));
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const r = Math.min(maxDim/width, maxDim/height);
+          width = Math.round(width*r); height = Math.round(height*r);
+        }
+        const c = document.createElement('canvas');
+        c.width = width; c.height = height;
+        c.getContext('2d').drawImage(img, 0, 0, width, height);
+        res(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => rej(new Error('Image load failed'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => rej(new Error('Read failed'));
+    reader.readAsDataURL(file);
+  });
+}
+
+// ---------- THEME ----------
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.settings.theme);
+  $('#themeBtn').textContent = state.settings.theme === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+  saveSettings(); applyTheme();
+  if (state.activeTab === 'insights') renderMain();
+}
+
+// ---------- MODAL HELPERS ----------
+function openModal(html, opts={}) {
+  const el = document.createElement('div');
+  el.className = 'modal-backdrop' + (opts.fullscreen ? ' fullscreen' : '');
+  el.innerHTML = `<div class="modal ${opts.wide?'wide':''} ${opts.fullscreen?'fullscreen':''}">${html}</div>`;
+  el.addEventListener('click', e => { if (e.target === el) closeModal(el); });
+  $('#modalRoot').appendChild(el);
+  return el;
+}
+function closeModal(el) {
+  const m = el || $('#modalRoot').lastElementChild;
+  if (m) m.remove();
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const modals = $$('#modalRoot .modal-backdrop');
+    if (modals.length) { closeModal(modals[modals.length-1]); e.preventDefault(); return; }
+  }
+  // Shortcuts (skip if typing in input)
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (['input','textarea','select'].includes(tag)) return;
+  if (e.key === 'n' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openEditModal(); }
+  if (e.key === '/') { e.preventDefault(); $('#searchInput').focus(); }
+});
+
+// ---------- CONFIRM ----------
+function showConfirm(title, confirmLabel, onConfirm, opts={}) {
+  const m = openModal(`
+    <div class="modal-header"><h2>${esc(title)}</h2><button class="icon-btn" data-close>×</button></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" data-close>Cancel</button>
+      <button class="btn-primary" id="confirmYes" style="background:var(--red)">${esc(confirmLabel||'Confirm')}</button>
+    </div>
+  `);
+  m.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal(m));
+  m.querySelector('#confirmYes').onclick = () => { closeModal(m); onConfirm && onConfirm(); };
+}
+
+// ---------- RENDER MAIN ----------
+function renderMain() {
+  const main = $('#mainContent');
+  if (state.activeTab === 'insights') { renderInsights(main); updateBadges(); return; }
+  if (state.activeTab === 'compare') { renderCompare(main); updateBadges(); return; }
+
+  const items = getFiltered();
+  const pending = items.filter(i => i.status === 'pending');
+  const purchased = items.filter(i => i.status === 'purchased');
+
+  let html = '';
+  if (state.activeTab === 'all' || state.activeTab === 'tobuy') {
+    html += renderSection('tobuy', '🛍️ To Buy', pending, false);
+  }
+  if (state.activeTab === 'all' || state.activeTab === 'purchased') {
+    html += renderSection('purchased', '✅ Purchased', purchased, true);
+  }
+  if (!html) html = `<div class="empty-state"><div class="emoji">📦</div><h3>No items yet</h3><p>Tap "+ Add" to start tracking</p></div>`;
+  main.innerHTML = html;
+  updateBadges();
+  renderCategoryChips();
+}
+
+function renderSection(key, label, items, isPurchased) {
+  if (items.length === 0) {
+    if (state.activeTab === 'purchased' || state.activeTab === 'tobuy') {
+      return `<div class="empty-state"><div class="emoji">${isPurchased?'📭':'🎉'}</div><h3>No ${isPurchased?'purchased':'pending'} items</h3><p>${isPurchased?'Items you buy will appear here':'Start by adding an item'}</p></div>`;
+    }
+    return '';
+  }
+  const collapsed = state.collapsed[key];
+  return `
+    <section class="item-section ${isPurchased?'purchased-section':''}">
+      <div class="section-header" data-toggle-section="${key}">
+        <h2>${label} <span class="count">(${items.length})</span></h2>
+        <span class="chevron">${collapsed?'▶':'▼'}</span>
+      </div>
+      ${collapsed?'':`<div class="cards-grid">${items.map(renderCard).join('')}</div>`}
+    </section>`;
+}
+
+function getCheaper(item) {
+  if (item.onlinePrice == null || item.marketPrice == null) return null;
+  if (item.onlinePrice < item.marketPrice) return 'online';
+  if (item.marketPrice < item.onlinePrice) return 'market';
+  return 'same';
+}
+
+function renderCard(item) {
+  const photos = (item.photoIds||[]).map(id => state.photoCache[id]).filter(Boolean);
+  const thumb = photos[0] || null;
+  const cheaper = getCheaper(item);
+  const isPurchased = item.status === 'purchased';
+  const selected = state.selected.has(item.id);
+
+  const onlineHtml = item.onlinePrice != null ? money(item.onlinePrice) : '—';
+  const marketHtml = item.marketPrice != null
+    ? money(item.marketPrice)
+    : `<span class="add-price-inline" data-action="add-inline-price" data-id="${item.id}">+ Add</span>`;
+
+  let gapHtml = '—';
+  if (item.onlinePrice != null && item.marketPrice != null) {
+    const gap = Math.abs(item.onlinePrice - item.marketPrice);
+    const which = cheaper === 'online' ? 'Online' : (cheaper === 'market' ? 'Market' : 'Same');
+    gapHtml = `${money(gap)} <span class="diff-neutral">(${which} cheaper)</span>`;
+  }
+
+  let decisionHtml = '';
+  if (isPurchased && item.purchase) {
+    const p = item.purchase;
+    const other = p.source === 'online' ? item.marketPrice : item.onlinePrice;
+    if (other != null && other !== '') {
+      const diff = p.chosenPrice - other;
+      const pct = other ? (Math.abs(diff/other)*100).toFixed(1) : '0';
+      if (diff < 0) decisionHtml = `<span class="diff-good">Saved ${money(Math.abs(diff))} (${pct}%)</span>`;
+      else if (diff > 0) decisionHtml = `<span class="diff-bad">Overpaid ${money(diff)} (${pct}%)</span>`;
+      else decisionHtml = `<span class="diff-same">Same price</span>`;
+    } else decisionHtml = `<span class="diff-neutral">Bought via ${p.source}</span>`;
+  } else if (item.onlinePrice != null && item.marketPrice != null) {
+    const maxP = Math.max(item.onlinePrice, item.marketPrice);
+    const pctDiff = maxP ? (Math.abs(item.onlinePrice-item.marketPrice)/maxP*100) : 0;
+    if (pctDiff <= state.settings.threshold) decisionHtml = `<span class="diff-same">Prices similar (${pctDiff.toFixed(1)}%)</span>`;
+    else if (item.marketPrice < item.onlinePrice) decisionHtml = `<span class="diff-good">Market is ${money(item.onlinePrice-item.marketPrice)} cheaper</span>`;
+    else decisionHtml = `<span class="diff-good">Online is ${money(item.marketPrice-item.onlinePrice)} cheaper</span>`;
+  } else decisionHtml = `<span class="diff-neutral">Add both prices</span>`;
+
+  const hasHistory = item.priceHistory && item.priceHistory.length > 0;
+
+  return `
+    <div class="card ${isPurchased?'purchased':''} ${selected?'selected':''}" data-id="${item.id}">
+      <label class="card-check"><input type="checkbox" data-select="${item.id}" ${selected?'checked':''} /></label>
+      <div class="card-thumb" data-action="view-photos" data-id="${item.id}">
+        ${thumb ? `<img src="${thumb}" alt=""/>` : `<div class="thumb-placeholder">🖼️</div>`}
+        ${photos.length>1?`<span class="photo-count">${photos.length}</span>`:''}
+      </div>
+      <div class="card-body">
+        <div class="card-head">
+          <div class="card-title">${esc(item.name)}</div>
+          <span class="priority-badge priority-${(item.priority||'Medium').toLowerCase()}">${item.priority||'Medium'}</span>
+        </div>
+        ${item.category ? `<span class="category-chip">${esc(item.category)}</span>` : ''}
+        <div class="price-row">
+          <div class="price-cell ${cheaper==='online'?'cheaper':''}">
+            <span class="price-label">Online</span>
+            <span class="price-val">${onlineHtml}</span>
+          </div>
+          <div class="price-cell ${cheaper==='market'?'cheaper':''}">
+            <span class="price-label">Market</span>
+            <span class="price-val">${marketHtml}</span>
+          </div>
+        </div>
+        <div class="price-diff">
+          <div class="diff-row"><span class="diff-label">Gap:</span> <span>${gapHtml}</span></div>
+          <div class="diff-row"><span class="diff-label">Decision:</span> ${decisionHtml}</div>
+        </div>
+        ${isPurchased && item.purchase ? `<div class="purchase-info">Bought from <strong>${esc(item.purchase.source)}</strong>${item.purchase.location?` · ${esc(item.purchase.location)}`:''} · ${fmtDate(item.purchase.dateTime)}</div>` : ''}
+        <div class="card-actions">
+          <button class="icon-btn" data-action="view-photos" data-id="${item.id}" title="Photos">👁️</button>
+          ${item.productUrls && item.productUrls.length ? `<button class="icon-btn" data-action="view-urls" data-id="${item.id}" title="URLs">🔗 ${item.productUrls.length}</button>` : ''}
+          ${hasHistory ? `<button class="icon-btn" data-action="view-history" data-id="${item.id}" title="Price history">🕒</button>` : ''}
+          <button class="icon-btn" data-action="edit" data-id="${item.id}" title="Edit">✏️</button>
+          <button class="icon-btn" data-action="duplicate" data-id="${item.id}" title="Duplicate">📄</button>
+          ${isPurchased
+            ? `<button class="icon-btn" data-action="undo" data-id="${item.id}" title="Undo">↩️</button>`
+            : `<button class="icon-btn" data-action="purchase" data-id="${item.id}" title="Mark Purchased">✔️</button>`}
+          <button class="icon-btn danger" data-action="delete" data-id="${item.id}" title="Delete">🗑️</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ---------- FILTER / SORT ----------
+function getFiltered() {
+  let items = [...state.items];
+  const f = state.filters;
+  if (f.search) { const s = f.search.toLowerCase(); items = items.filter(i => i.name.toLowerCase().includes(s)); }
+  if (f.category !== 'all') items = items.filter(i => (i.category||'') === f.category);
+  if (f.status !== 'all') items = items.filter(i => i.status === f.status);
+  if (f.priority !== 'all') items = items.filter(i => i.priority === f.priority);
+  const priceOf = i => {
+    if (i.marketPrice != null && i.onlinePrice != null) return Math.min(i.marketPrice, i.onlinePrice);
+    return i.marketPrice ?? i.onlinePrice ?? 0;
+  };
+  switch(f.sort) {
+    case 'oldest': items.sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt)); break;
+    case 'price-asc': items.sort((a,b)=>priceOf(a)-priceOf(b)); break;
+    case 'price-desc': items.sort((a,b)=>priceOf(b)-priceOf(a)); break;
+    case 'priority': { const ord={High:0,Medium:1,Low:2}; items.sort((a,b)=>(ord[a.priority]||1)-(ord[b.priority]||1)); break; }
+    default: items.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  }
+  return items;
+}
+
+function getCategories() {
+  return [...new Set(state.items.map(i=>i.category).filter(Boolean))].sort();
+}
+
+function renderCategoryChips() {
+  const bar = $('#categoryChips');
+  const cats = getCategories();
+  if (!cats.length) { bar.innerHTML = ''; return; }
+  bar.innerHTML = `<button class="chip ${state.filters.category==='all'?'active':''}" data-cat="all">All</button>` +
+    cats.map(c => `<button class="chip ${state.filters.category===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  bar.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    state.filters.category = b.dataset.cat;
+    $('#categoryFilter').value = b.dataset.cat;
+    renderMain();
+  });
+}
+
+function updateCategoryDropdown() {
+  const sel = $('#categoryFilter');
+  const current = sel.value;
+  sel.innerHTML = `<option value="all">All categories</option>` +
+    getCategories().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  sel.value = current || 'all';
+}
+
+// ---------- BADGES ----------
+function updateBadges() {
+  const pending = state.items.filter(i=>i.status==='pending').length;
+  const purchased = state.items.filter(i=>i.status==='purchased').length;
+  $('#badgeTobuy').textContent = pending || '';
+  $('#badgePurchased').textContent = purchased || '';
+}
+
+// ---------- EVENT DELEGATION ----------
+$('#mainContent').addEventListener('click', e => {
+  const toggle = e.target.closest('[data-toggle-section]');
+  if (toggle) {
+    const k = toggle.dataset.toggleSection;
+    state.collapsed[k] = !state.collapsed[k];
+    renderMain();
+    return;
+  }
+  const act = e.target.closest('[data-action]');
+  if (act) {
+    e.stopPropagation();
+    const action = act.dataset.action, id = act.dataset.id;
+    if (action === 'view-photos') openPhotoViewer(id);
+    else if (action === 'view-urls') openUrlsModal(id);
+    else if (action === 'view-history') openPriceHistory(id);
+    else if (action === 'edit') openEditModal(id);
+    else if (action === 'duplicate') duplicateItem(id);
+    else if (action === 'purchase') openPurchaseModal(id);
+    else if (action === 'undo') undoPurchase(id);
+    else if (action === 'delete') deleteItem(id);
+    else if (action === 'add-inline-price') addInlinePrice(id, act);
+    return;
+  }
+  // Card click → edit
+  const card = e.target.closest('.card');
+  if (card && !e.target.closest('input,button')) openEditModal(card.dataset.id);
+});
+$('#mainContent').addEventListener('change', e => {
+  const chk = e.target.closest('[data-select]');
+  if (chk) {
+    const id = chk.dataset.select;
+    if (chk.checked) state.selected.add(id); else state.selected.delete(id);
+    updateBulkBar();
+    const card = chk.closest('.card');
+    if (card) card.classList.toggle('selected', chk.checked);
+  }
+});
+
+// ---------- BULK ----------
+function updateBulkBar() {
+  const bar = $('#bulkBar');
+  if (state.selected.size === 0) { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  $('#bulkCount').textContent = state.selected.size;
+}
+$('#bulkClearBtn').onclick = () => { state.selected.clear(); updateBulkBar(); renderMain(); };
+$('#bulkDeleteBtn').onclick = () => {
+  if (!state.selected.size) return;
+  showConfirm(`Delete ${state.selected.size} item(s)?`, 'Delete', async () => {
+    const ids = [...state.selected];
+    const removed = state.items.filter(i => ids.includes(i.id));
+    state.items = state.items.filter(i => !ids.includes(i.id));
+    state.selected.clear();
+    saveItems();
+    for (const it of removed) {
+      for (const pid of (it.photoIds||[])) { await delPhoto(pid); delete state.photoCache[pid]; }
+    }
+    renderMain();
+    toast(`Deleted ${removed.length} item(s)`, 'success');
+  });
+};
+$('#bulkUndoBtn').onclick = () => {
+  let n = 0;
+  state.items.forEach(i => {
+    if (state.selected.has(i.id) && i.status === 'purchased') {
+      i.status = 'pending'; i.purchase = null; i.updatedAt = new Date().toISOString(); n++;
+    }
+  });
+  if (n) { saveItems(); state.selected.clear(); updateBulkBar(); renderMain(); toast(`Moved ${n} item(s) to To Buy`, 'success'); }
+};
+$('#bulkPurchaseBtn').onclick = () => {
+  let n = 0;
+  state.items.forEach(i => {
+    if (state.selected.has(i.id) && i.status === 'pending') {
+      const online = i.onlinePrice, market = i.marketPrice;
+      let source, price;
+      if (online != null && market != null) {
+        if (online <= market) { source='online'; price=online; } else { source='market'; price=market; }
+      } else if (online != null) { source='online'; price=online; }
+      else if (market != null) { source='market'; price=market; }
+      else return;
+      i.purchase = { source, chosenPrice: price, location:'', locationMode:'manual', dateTime: new Date().toISOString(), dateTimeMode:'auto' };
+      i.status = 'purchased'; i.updatedAt = new Date().toISOString(); n++;
+    }
+  });
+  if (n) { saveItems(); state.selected.clear(); updateBulkBar(); renderMain(); toast(`Marked ${n} item(s) as purchased (auto: cheaper price)`, 'success'); }
+};
+
+// ---------- ADD / EDIT MODAL ----------
+function openEditModal(itemId = null) {
+  const isEdit = !!itemId;
+  const item = isEdit ? state.items.find(i=>i.id===itemId) : null;
+  if (isEdit && !item) return;
+
+  state.editId = itemId;
+  state.formPhotos = (item?.photoIds || []).filter(id=>state.photoCache[id]).map(id=>({id, dataUrl:state.photoCache[id], isNew:false}));
+  state.formUrls = [...(item?.productUrls || [])];
+
+  const cats = getCategories();
+  const modal = openModal(`
+    <div class="modal-header">
+      <h2>${isEdit?'Edit Item':'Add New Item'}</h2>
+      <button class="icon-btn" data-close>×</button>
+    </div>
+    <form class="item-form" id="itemForm" novalidate>
+      <label class="field">
+        <span>Item Name *</span>
+        <input type="text" id="fName" value="${esc(item?.name||'')}" required autocomplete="off" />
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Category</span>
+          <input type="text" id="fCategory" list="catList" value="${esc(item?.category||'')}" autocomplete="off"/>
+          <datalist id="catList">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+        </label>
+        <div class="field">
+          <span>Priority</span>
+          <div class="segmented" id="fPriority">
+            ${['High','Medium','Low'].map(p=>`<button type="button" class="seg-btn ${((item?.priority)||'Medium')===p?'active':''}" data-priority="${p}">${p}</button>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="field-row">
+        <label class="field">
+          <span>Online Price (${state.settings.currency})</span>
+          <input type="number" id="fOnline" value="${item?.onlinePrice ?? ''}" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+        </label>
+        <label class="field">
+          <span>Market Price (${state.settings.currency})</span>
+          <input type="number" id="fMarket" value="${item?.marketPrice ?? ''}" min="0" step="0.01" inputmode="decimal" placeholder="Add later" />
+        </label>
+      </div>
+      <label class="field">
+        <span>Notes</span>
+        <textarea id="fNotes" rows="2" placeholder="Size, color, details...">${esc(item?.notes||'')}</textarea>
+      </label>
+      <div class="field">
+        <span>Product URLs</span>
+        <div id="urlsList"></div>
+        <button type="button" class="btn-small" id="addUrlBtn" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border)">+ Add URL</button>
+      </div>
+      <div class="field">
+        <span>Photos</span>
+        <div class="photo-grid" id="photoGrid"></div>
+        <input type="file" id="photoInput" accept="image/*" multiple hidden />
+        <button type="button" class="btn-small" id="photoUploadBtn" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border)">📷 Add Photos</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn-primary">${isEdit?'Save Changes':'Add Item'}</button>
+      </div>
+    </form>
+  `, { wide: true });
+
+  modal.querySelectorAll('[data-close]').forEach(b => b.onclick = () => confirmClose(modal));
+  const form = modal.querySelector('#itemForm');
+  let priority = item?.priority || 'Medium';
+
+  modal.querySelectorAll('[data-priority]').forEach(b => b.onclick = () => {
+    modal.querySelectorAll('[data-priority]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); priority = b.dataset.priority;
+  });
+
+  // ---- URLs ----
+  function renderUrls() {
+    const list = modal.querySelector('#urlsList');
+    list.innerHTML = state.formUrls.map((u,i)=>`
+      <div class="url-row">
+        <input type="url" value="${esc(u)}" placeholder="https://..." data-url-idx="${i}" />
+        <button type="button" data-remove-url="${i}">×</button>
+      </div>`).join('');
+    list.querySelectorAll('[data-url-idx]').forEach(inp => inp.oninput = e => {
+      state.formUrls[+e.target.dataset.urlIdx] = e.target.value;
+    });
+    list.querySelectorAll('[data-remove-url]').forEach(b => b.onclick = () => {
+      state.formUrls.splice(+b.dataset.removeUrl, 1); renderUrls();
+    });
+  }
+  renderUrls();
+  modal.querySelector('#addUrlBtn').onclick = () => { state.formUrls.push(''); renderUrls(); };
+
+  // ---- Photos ----
+  function renderPhotos() {
+    const grid = modal.querySelector('#photoGrid');
+    grid.innerHTML = state.formPhotos.map((p,i)=>`
+      <div class="photo-item">
+        <img src="${p.dataUrl}" alt=""/>
+        <button type="button" class="photo-remove" data-rm-photo="${i}">×</button>
+        <div class="photo-nav">
+          ${i>0?`<button type="button" data-mv-photo="${i}:-1">◀</button>`:''}
+          ${i<state.formPhotos.length-1?`<button type="button" data-mv-photo="${i}:1">▶</button>`:''}
+        </div>
+      </div>`).join('');
+    grid.querySelectorAll('[data-rm-photo]').forEach(b => b.onclick = () => {
+      state.formPhotos.splice(+b.dataset.rmPhoto, 1); renderPhotos();
+    });
+    grid.querySelectorAll('[data-mv-photo]').forEach(b => b.onclick = () => {
+      const [i,dir] = b.dataset.mvPhoto.split(':').map(Number);
+      const j = i+dir;
+      if (j<0||j>=state.formPhotos.length) return;
+      [state.formPhotos[i], state.formPhotos[j]] = [state.formPhotos[j], state.formPhotos[i]];
+      renderPhotos();
+    });
+  }
+  renderPhotos();
+  modal.querySelector('#photoUploadBtn').onclick = () => modal.querySelector('#photoInput').click();
+  modal.querySelector('#photoInput').onchange = async e => {
+    const files = [...e.target.files];
+    if (!files.length) return;
+    if (state.formPhotos.length + files.length > 8) { toast('Max 8 photos per item','error'); return; }
+    toast('Processing photos...');
+    for (const f of files) {
+      try {
+        const data = await compressImage(f);
+        state.formPhotos.push({ id: uid(), dataUrl: data, isNew: true });
+      } catch(err) { toast('Skipped a non-image file','error'); }
+    }
+    renderPhotos();
+    e.target.value = '';
+  };
+
+  // ---- Submit ----
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const name = modal.querySelector('#fName').value.trim();
+    if (!name) { toast('Name is required','error'); return; }
+    const onlineVal = modal.querySelector('#fOnline').value.trim();
+    const marketVal = modal.querySelector('#fMarket').value.trim();
+    const online = onlineVal === '' ? null : Math.max(0, parseFloat(onlineVal) || 0);
+    const market = marketVal === '' ? null : Math.max(0, parseFloat(marketVal) || 0);
+    const category = modal.querySelector('#fCategory').value.trim();
+    const notes = modal.querySelector('#fNotes').value.trim();
+    const urls = state.formUrls.map(u=>u.trim()).filter(u=>/^https?:\/\//i.test(u));
+
+    // Save photos: put new ones, delete removed ones
+    const newIds = [];
+    for (const p of state.formPhotos) {
+      if (p.isNew) await putPhoto(p.id, p.dataUrl);
+      state.photoCache[p.id] = p.dataUrl;
+      newIds.push(p.id);
+    }
+    if (isEdit) {
+      const oldIds = item.photoIds || [];
+      for (const pid of oldIds) {
+        if (!newIds.includes(pid)) { await delPhoto(pid); delete state.photoCache[pid]; }
+      }
+    }
+
+    if (isEdit) {
+      const oldOnline = item.onlinePrice, oldMarket = item.marketPrice;
+      if (oldOnline !== online || oldMarket !== market) {
+        if (!item.priceHistory) item.priceHistory = [];
+        item.priceHistory.push({ online: oldOnline, market: oldMarket, changedAt: new Date().toISOString() });
+      }
+      Object.assign(item, { name, category, priority, onlinePrice: online, marketPrice: market, notes, productUrls: urls, photoIds: newIds, updatedAt: new Date().toISOString() });
+    } else {
+      state.items.push({
+        id: uid(), name, category, priority, onlinePrice: online, marketPrice: market, notes,
+        productUrls: urls, photoIds: newIds, priceHistory: [],
+        status: 'pending', purchase: null,
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+      });
+    }
+    saveItems();
+    closeModal(modal);
+    updateCategoryDropdown();
+    renderMain();
+    toast(isEdit?'Item updated':'Item added', 'success');
+  };
+
+  // Unsaved-change confirm
+  function confirmClose(m) {
+    closeModal(m);
+  }
+
+  setTimeout(()=>modal.querySelector('#fName')?.focus(), 100);
+}
+
+// ---------- DELETE / DUPLICATE / UNDO ----------
+function deleteItem(id) {
+  const item = state.items.find(i=>i.id===id);
+  if (!item) return;
+  showConfirm(`Delete "${item.name}"?`, 'Delete', async () => {
+    const index = state.items.indexOf(item);
+    state.items = state.items.filter(i=>i.id!==id);
+    state.selected.delete(id);
+    saveItems(); renderMain();
+    toastWithAction(`Deleted "${item.name}"`, 'Undo', () => {
+      state.items.splice(index, 0, item);
+      saveItems(); renderMain();
+      toast('Restored', 'success');
+    }, 5000, async () => {
+      for (const pid of (item.photoIds||[])) { await delPhoto(pid); delete state.photoCache[pid]; }
+    });
+  });
+}
+
+function duplicateItem(id) {
+  const item = state.items.find(i=>i.id===id);
+  if (!item) return;
+  const copy = JSON.parse(JSON.stringify(item));
+  copy.id = uid();
+  copy.name = item.name + ' (copy)';
+  copy.status = 'pending';
+  copy.purchase = null;
+  copy.createdAt = copy.updatedAt = new Date().toISOString();
+  copy.priceHistory = [];
+  state.items.push(copy);
+  saveItems(); renderMain();
+  toast('Item duplicated', 'success');
+}
+
+function undoPurchase(id) {
+  const item = state.items.find(i=>i.id===id);
+  if (!item) return;
+  item.status = 'pending'; item.purchase = null;
+  item.updatedAt = new Date().toISOString();
+  saveItems(); renderMain();
+  toast('Moved to To Buy', 'success');
+}
+
+// ---------- INLINE MARKET PRICE ----------
+function addInlinePrice(id, el) {
+  const parent = el.parentElement;
+  const original = parent.innerHTML;
+  parent.innerHTML = `<input type="number" class="inline-price-input" placeholder="Price" min="0" step="0.01" />`;
+  const input = parent.querySelector('input');
+  input.focus();
+  let saved = false;
+  const save = () => {
+    if (saved) return; saved = true;
+    const val = parseFloat(input.value);
+    const item = state.items.find(i=>i.id===id);
+    if (item && !isNaN(val) && val >= 0) {
+      item.marketPrice = val; item.updatedAt = new Date().toISOString();
+      saveItems(); renderMain(); toast('Market price added', 'success');
+    } else {
+      parent.innerHTML = original;
+      const newEl = parent.querySelector('[data-action="add-inline-price"]');
+      if (newEl) newEl.onclick = () => addInlinePrice(id, newEl);
+    }
+  };
+  input.onblur = save;
+  input.onkeydown = e => {
+    if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+    if (e.key === 'Escape') { input.value=''; input.blur(); }
+  };
+}
+
+// ---------- PURCHASE MODAL ----------
+function openPurchaseModal(id) {
+  const item = state.items.find(i=>i.id===id);
+  if (!item) return;
+  const hasOnline = item.onlinePrice != null;
+  const hasMarket = item.marketPrice != null;
+  if (!hasOnline && !hasMarket) { toast('Add at least one price first','error'); return; }
+
+  const modal = openModal(`
+    <div class="modal-header"><h2>Mark as Purchased</h2><button class="icon-btn" data-close>×</button></div>
+    <div class="purchase-form">
+      <p class="purchase-q">Where did you buy it?</p>
+      <div class="source-buttons">
+        ${hasOnline?`<button type="button" class="source-btn" data-source="online">🛒 Online<br/><strong>${money(item.onlinePrice)}</strong></button>`:''}
+        ${hasMarket?`<button type="button" class="source-btn" data-source="market">🏪 Market<br/><strong>${money(item.marketPrice)}</strong></button>`:''}
+      </div>
+      <div class="field">
+        <span>Location (optional)</span>
+        <div class="toggle-row">
+          <button type="button" class="toggle-btn" data-loc="auto">Auto</button>
+          <button type="button" class="toggle-btn active" data-loc="manual">Manual</button>
+        </div>
+        <input type="text" id="locInput" placeholder="e.g. Local market" style="margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);font-size:14px" />
+      </div>
+      <div class="field">
+        <span>Date &amp; Time</span>
+        <div class="toggle-row">
+          <button type="button" class="toggle-btn active" data-dt="auto">Auto</button>
+          <button type="button" class="toggle-btn" data-dt="manual">Manual</button>
+        </div>
+        <div id="dtManual" style="display:none">
+          <input type="date" id="dateInput" /><input type="time" id="timeInput" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" data-close>Cancel</button>
+        <button type="button" class="btn-primary" id="confirmPurchase">Confirm Purchase</button>
+      </div>
+    </div>
+  `);
+
+  modal.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal(modal));
+
+  let source = null, locMode = 'manual', dtMode = 'auto';
+
+  modal.querySelectorAll('.source-btn').forEach(b => b.onclick = () => {
+    modal.querySelectorAll('.source-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); source = b.dataset.source;
+  });
+  // Auto-select first source
+  const firstSrc = modal.querySelector('.source-btn');
+  if (firstSrc) firstSrc.click();
+
+  // Location toggle
+  modal.querySelectorAll('[data-loc]').forEach(b => b.onclick = async () => {
+    modal.querySelectorAll('[data-loc]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); locMode = b.dataset.loc;
+    const inp = modal.querySelector('#locInput');
+    if (locMode === 'auto') {
+      inp.placeholder = 'Getting location...'; inp.value = ''; inp.disabled = true;
+      try {
+        const loc = await new Promise((res, rej) => {
+          if (!navigator.geolocation) return rej(new Error('No geolocation'));
+          navigator.geolocation.getCurrentPosition(
+            p => res(`${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)}`),
+            err => rej(err), { timeout: 10000 }
+          );
+        });
+        inp.value = loc; inp.disabled = false; inp.placeholder = 'Location';
+      } catch {
+        inp.disabled = false; inp.placeholder = 'Enter location manually';
+        toast('Could not get location. Enter manually.', 'error');
+        modal.querySelectorAll('[data-loc]').forEach(x=>x.classList.remove('active'));
+        modal.querySelector('[data-loc="manual"]').classList.add('active');
+        locMode = 'manual';
+      }
+    } else {
+      inp.disabled = false; inp.value = ''; inp.placeholder = 'e.g. Local market';
+    }
+  });
+
+  // Date/time
+  const now = new Date();
+  modal.querySelector('#dateInput').value = now.toISOString().split('T')[0];
+  modal.querySelector('#timeInput').value = now.toTimeString().slice(0,5);
+  modal.querySelectorAll('[data-dt]').forEach(b => b.onclick = () => {
+    modal.querySelectorAll('[data-dt]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); dtMode = b.dataset.dt;
+    modal.querySelector('#dtManual').style.display = dtMode === 'manual' ? 'flex' : 'none';
+  });
+
+  modal.querySelector('#confirmPurchase').onclick = () => {
+    if (!source) { toast('Select a source','error'); return; }
+    const chosen = source === 'online' ? item.onlinePrice : item.marketPrice;
+    let dateTime;
+    if (dtMode === 'auto') dateTime = new Date().toISOString();
+    else {
+      const d = modal.querySelector('#dateInput').value, t = modal.querySelector('#timeInput').value;
+      if (!d || !t) { toast('Set date & time','error'); return; }
+      dateTime = new Date(`${d}T${t}`).toISOString();
+    }
+    item.purchase = { source, chosenPrice: chosen, location: modal.querySelector('#locInput').value.trim(), locationMode: locMode, dateTime, dateTimeMode: dtMode };
+    item.status = 'purchased'; item.updatedAt = new Date().toISOString();
+    saveItems(); closeModal(modal); renderMain();
+    toast('Marked as purchased ✓', 'success');
+  };
+}
+
+// ---------- PHOTO VIEWER ----------
+function openPhotoViewer(id, startIdx = 0) {
+  const item = state.items.find(i=>i.id===id);
+  if (!item) return;
+  const photos = (item.photoIds||[]).map(pid => state.photoCache[pid]).filter(Boolean);
+  if (!photos.length) { toast('No photos','error'); return; }
+  let idx = Math.max(0, Math.min(startIdx, photos.length-1));
+
+  const modal = openModal(`
+    <div class="viewer-body">
+      <button class="viewer-close" data-close>×</button>
+      <img id="viewerImg" src="${photos[idx]}" alt="" />
+      ${photos.length>1 ? `
+        <button class="viewer-nav left" data-prev>‹</button>
+        <button class="viewer-nav right" data-next>›</button>
+        <div class="viewer-dots" id="viewerDots">${photos.map((_,i)=>`<span class="viewer-dot ${i===idx?'active':''}" data-dot="${i}"></span>`).join('')}</div>
+        <div class="viewer-counter" id="viewerCounter">${idx+1} / ${photos.length}</div>
+      ` : ''}
+    </div>
+  `, { fullscreen: true });
+
+  const img = modal.querySelector('#viewerImg');
+  const counter = modal.querySelector('#viewerCounter');
+  const dots = modal.querySelectorAll('.viewer-dot');
+  const update = () => {
+    img.src = photos[idx];
+    if (counter) counter.textContent = `${idx+1} / ${photos.length}`;
+    dots.forEach((d,i) => d.classList.toggle('active', i===idx));
+  };
+  modal.querySelector('[data-close]').onclick = () => closeModal(modal);
+  if (photos.length > 1) {
+    modal.querySelector('[data-prev]').onclick = () => { idx = (idx-1+photos.length)%photos.length; update(); };
+    modal.querySelector('[data-next]').onclick = () => { idx = (idx+1)%photos.length; update(); };
+    dots.forEach(d => d.onclick = () => { idx = +d.dataset.dot; update(); });
+
+    // Swipe
+    let tx = 0;
+    img.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive:true});
+    img.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - tx;
+      if (dx > 40) { idx = (idx-1+photos.length)%photos.length; update(); }
+      else if (dx < -40) { idx = (idx+1)%photos.length; update(); }
+    });
+
+    // Keyboard
+    const kh = e => {
+      if (e.key === 'ArrowLeft') { idx = (idx-1+photos.length)%photos.length; update(); }
+      if (e.key === 'ArrowRight') { idx = (idx+1)%photos.length; update(); }
+    };
+    document.addEventListener('keydown', kh);
+    // cleanup
+    const obs = new MutationObserver(() => {
+      if (!document.body.contains(modal)) { document.removeEventListener('keydown', kh); obs.disconnect(); }
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+}
+
+// ---------- URLS MODAL ----------
+function openUrlsModal(id) {
+  const item = state.items.find(i=>i.id===id);
+  if (!item) return;
+  const urls = item.productUrls || [];
+  const modal = openModal(`
+    <div class="modal-header"><h2>Product URLs — ${esc(item.name)}</h2><button class="icon-btn" data-close>×</button></div>
+    <div class="settings-form">
+      ${urls.map(u => {
+        let domain = u;
+        try { domain = new URL(u).hostname.replace(/^www\./, ''); } catch {}
+        return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="display:block;padding:10px;background:var(--surface-2);border-radius:10px;color:var(--accent);text-decoration:none;word-break:break-all;font-size:13px">
+          <div style="font-weight:700">${esc(domain)}</div>
+          <div style="font-size:11px;color:var(--text-muted)">${esc(u)}</div>
+        </a>`;
+      }).join('')}
+    </div>
+  `);
+  modal.querySelector('[data-close]').onclick = () => closeModal(modal);
+}
+
+// ---------- PRICE HISTORY MODAL ----------
+function openPriceHistory(id) {
+  const item = state.items.find(i=>i.id===id);
+  if (!item || !item.priceHistory?.length) return;
+  const modal = openModal(`
+    <div class="modal-header"><h2>Price History — ${esc(item.name)}</h2><button class="icon-btn" data-close>×</button></div>
+    <div class="settings-form">
+      ${item.priceHistory.map(h => `
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Online: ${money(h.online)} · Market: ${money(h.market)}</div>
+            <div class="setting-desc">${fmtDate(h.changedAt)}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+  `);
+  modal.querySelector('[data-close]').onclick = () => closeModal(modal);
+}
+
+// ---------- COMPARE TAB ----------
+function renderCompare(main) {
+  const items = getFiltered();
+  const pending = items.filter(i=>i.status==='pending');
+  const purchased = items.filter(i=>i.status==='purchased');
+  let html = '';
+  if (pending.length) html += `<section class="item-section"><div class="section-header"><h2>🛍️ To Buy (${pending.length})</h2></div>${pending.map(renderCompareRow).join('')}</section>`;
+  if (purchased.length) html += `<section class="item-section purchased-section"><div class="section-header"><h2>✅ Purchased (${purchased.length})</h2></div>${purchased.map(renderCompareRow).join('')}</section>`;
+  if (!html) html = `<div class="empty-state"><div class="emoji">⚖️</div><h3>Nothing to compare</h3><p>Add items with prices to see comparisons</p></div>`;
+  main.innerHTML = html;
+}
+
+function renderCompareRow(item) {
+  const photos = (item.photoIds||[]).map(id=>state.photoCache[id]).filter(Boolean);
+  const thumb = photos[0] || null;
+  const isP = item.status === 'purchased';
+  const op = item.onlinePrice, mp = item.marketPrice;
+
+  let verdictHtml = '', pctHtml = '', pctClass = 'pct-neutral';
+  if (op != null && mp != null) {
+    const maxP = Math.max(op, mp);
+    const pct = maxP ? ((Math.abs(op-mp)/maxP)*100) : 0;
+    const cheaper = getCheaper(item);
+    if (pct <= state.settings.threshold) {
+      verdictHtml = `<span class="verdict-amber">Prices similar — either is fine</span>`;
+      pctClass = 'pct-amber';
+    } else if (cheaper === 'market') {
+      verdictHtml = `<span class="verdict-good">Market is cheaper by ${money(op-mp)} — buy from market</span>`;
+      pctClass = 'pct-good';
+    } else if (cheaper === 'online') {
+      verdictHtml = `<span class="verdict-good">Online is cheaper by ${money(mp-op)} — buy online</span>`;
+      pctClass = 'pct-good';
+    }
+    pctHtml = `<span class="pct-badge ${pctClass}">${pct.toFixed(1)}%</span>`;
+  } else if (op != null || mp != null) {
+    verdictHtml = `<span class="verdict-neutral">Add the other price to compare</span>`;
+  } else {
+    verdictHtml = `<span class="verdict-neutral">No prices added yet</span>`;
+  }
+
+  let purchasedInfo = '';
+  if (isP && item.purchase) {
+    const p = item.purchase;
+    const other = p.source === 'online' ? mp : op;
+    if (other != null) {
+      const diff = p.chosenPrice - other;
+      const pct = other ? (Math.abs(diff/other)*100).toFixed(1) : '0';
+      if (diff < 0) purchasedInfo = `<span class="verdict-good"> — you saved ${money(Math.abs(diff))} (${pct}%)</span>`;
+      else if (diff > 0) purchasedInfo = `<span class="verdict-bad"> — overpaid ${money(diff)} (${pct}%)</span>`;
+      else purchasedInfo = `<span class="verdict-amber"> — paid exactly the alternative price</span>`;
+    }
+  }
+
+  return `
+    <div class="compare-row ${isP?'purchased':''}">
+      <div class="compare-thumb">${thumb?`<img src="${thumb}" alt=""/>`:`<div class="thumb-placeholder">🖼️</div>`}</div>
+      <div class="compare-body">
+        <div class="compare-name">${esc(item.name)} <span class="priority-badge priority-${(item.priority||'Medium').toLowerCase()}">${item.priority||'Medium'}</span></div>
+        <div class="compare-prices">
+          <span class="online ${op!=null && mp!=null && op<mp?'cheaper':''}">Online: ${money(op)}</span>
+          <span class="market ${op!=null && mp!=null && mp<op?'cheaper':''}">Market: ${money(mp)}</span>
+          ${pctHtml}
+        </div>
+        <div class="compare-verdict">${verdictHtml}${purchasedInfo}</div>
+      </div>
+    </div>`;
+}
+
+// ---------- INSIGHTS TAB ----------
+function renderInsights(main) {
+  const items = state.items;
+  const pending = items.filter(i=>i.status==='pending');
+  const purchased = items.filter(i=>i.status==='purchased');
+
+  let spent=0, saved=0, overpaid=0;
+  purchased.forEach(i => {
+    if (i.purchase) {
+      spent += i.purchase.chosenPrice || 0;
+      const other = i.purchase.source === 'online' ? i.marketPrice : i.onlinePrice;
+      if (other != null) {
+        const d = other - i.purchase.chosenPrice;
+        if (d > 0) saved += d; else if (d < 0) overpaid += -d;
+      }
+    }
+  });
+
+  main.innerHTML = `
+    <div class="insights-grid">
+      <div class="stat-card"><div class="stat-label">Total Items</div><div class="stat-value">${items.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value">${pending.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Purchased</div><div class="stat-value">${purchased.length}</div></div>
+      <div class="stat-card stat-good"><div class="stat-label">Total Saved</div><div class="stat-value">${money(saved)}</div></div>
+    </div>
+    <div class="chart-card">
+      <h3>Purchased vs Pending</h3>
+      <div class="chart-wrap"><canvas id="donutChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Online vs Market Prices</h3>
+      <div class="chart-wrap wide"><canvas id="barChart"></canvas></div>
+    </div>
+    <div class="total-box">
+      <h3>📦 TOTAL SUMMARY</h3>
+      <div class="total-rows">
+        <div><span>Total Purchased</span><strong>${purchased.length}</strong></div>
+        <div><span>Total Pending</span><strong>${pending.length}</strong></div>
+        <div><span>Total Spent</span><strong>${money(spent)}</strong></div>
+        <div><span>Total Saved</span><strong class="diff-good">${money(saved)}</strong></div>
+        <div><span>Total Overpaid</span><strong class="diff-bad">${money(overpaid)}</strong></div>
+      </div>
+    </div>
+  `;
+
+  if (state.charts.donut) { try{state.charts.donut.destroy();}catch{} state.charts.donut=null; }
+  if (state.charts.bar) { try{state.charts.bar.destroy();}catch{} state.charts.bar=null; }
+
+  const isDark = state.settings.theme === 'dark';
+  const textColor = isDark ? '#f1f5f9' : '#1f2937';
+  const gridColor = isDark ? '#334155' : '#e5e7eb';
+
+  const donutCtx = document.getElementById('donutChart');
+  if (donutCtx) {
+    state.charts.donut = new Chart(donutCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Pending', 'Purchased'],
+        datasets: [{ data: [pending.length, purchased.length], backgroundColor: ['#f59e0b', '#10b981'], borderWidth: 0 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '65%',
+        plugins: {
+          legend: { labels: { color: textColor, font: { size: 13, weight: 600 } } },
+          tooltip: { callbacks: { label: c => `${c.label}: ${c.raw} item(s)` } }
+        }
+      }
+    });
+  }
+
+  const barCtx = document.getElementById('barChart');
+  if (barCtx) {
+    const withPrices = items.filter(i => i.onlinePrice != null || i.marketPrice != null);
+    const labels = withPrices.map(i => i.name.length > 16 ? i.name.slice(0,16)+'…' : i.name);
+    state.charts.bar = new Chart(barCtx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Online', data: withPrices.map(i => i.onlinePrice ?? 0), backgroundColor: '#6366f1' },
+          { label: 'Market', data: withPrices.map(i => i.marketPrice ?? 0), backgroundColor: '#10b981' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: textColor, font: { size: 13, weight: 600 } } },
+          tooltip: { callbacks: { label: c => `${c.dataset.label}: ${state.settings.currency}${c.raw}` } }
+        },
+        scales: {
+          x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } },
+          y: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor } }
+        }
+      }
+    });
+  }
+}
+
+// ---------- SETTINGS MODAL ----------
+$('#settingsBtn').onclick = () => {
+  const modal = openModal(`
+    <div class="modal-header"><h2>Settings</h2><button class="icon-btn" data-close>×</button></div>
+    <div class="settings-form">
+      <div class="setting-row">
+        <div><div class="setting-label">Currency</div><div class="setting-desc">Display symbol for prices</div></div>
+        <select id="setCurrency">
+          <option value="₹">₹ INR</option>
+          <option value="$">$ USD</option>
+          <option value="€">€ EUR</option>
+          <option value="£">£ GBP</option>
+          <option value="¥">¥ JPY</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">"Similar" threshold</div><div class="setting-desc">% diff to treat as similar</div></div>
+        <input type="number" id="setThreshold" min="0" max="100" step="0.5" />
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Last export</div><div class="setting-desc">${state.settings.lastExport?fmtDate(state.settings.lastExport):'Never'}</div></div>
+        <button class="btn-small" id="exportNow">Export</button>
+      </div>
+    </div>
+  `);
+  modal.querySelector('[data-close]').onclick = () => closeModal(modal);
+  modal.querySelector('#setCurrency').value = state.settings.currency;
+  modal.querySelector('#setThreshold').value = state.settings.threshold;
+  modal.querySelector('#setCurrency').onchange = e => {
+    state.settings.currency = e.target.value; saveSettings(); renderMain(); toast('Currency updated');
+  };
+  modal.querySelector('#setThreshold').onchange = e => {
+    const v = parseFloat(e.target.value);
+    if (!isNaN(v) && v >= 0) { state.settings.threshold = v; saveSettings(); renderMain(); toast('Threshold updated'); }
+  };
+  modal.querySelector('#exportNow').onclick = () => { closeModal(modal); exportData(); };
+};
+
+// ---------- EXPORT / IMPORT ----------
+function exportData() {
+  const data = { schemaVersion: 1, exportedAt: new Date().toISOString(), settings: state.settings, items: state.items, photos: state.photoCache };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `purchase-tracker-${new Date().toISOString().split('T')[0]}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  state.settings.lastExport = new Date().toISOString();
+  saveSettings();
+  updateBackupBanner();
+  toast('Exported successfully', 'success');
+}
+$('#exportBtn').onclick = exportData;
+$('#bannerExportBtn').onclick = exportData;
+$('#bannerCloseBtn').onclick = () => {
+  state.settings.lastExport = new Date().toISOString(); saveSettings();
+  updateBackupBanner();
+};
+$('#importBtn').onclick = () => $('#importFileInput').click();
+$('#importFileInput').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if (!data || !Array.isArray(data.items)) throw new Error('Invalid format');
+    const modal = openModal(`
+      <div class="modal-header"><h2>Import Data</h2><button class="icon-btn" data-close>×</button></div>
+      <div class="settings-form">
+        <p>This file contains <strong>${data.items.length}</strong> item(s). How do you want to import?</p>
+        <div class="modal-actions" style="padding:0;border:none">
+          <button class="btn-secondary" data-close>Cancel</button>
+          <button class="btn-secondary" id="mergeBtn">Merge</button>
+          <button class="btn-primary" id="replaceBtn">Replace all</button>
+        </div>
+      </div>
+    `);
+    modal.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal(modal));
+    modal.querySelector('#mergeBtn').onclick = () => { closeModal(modal); doImport(data, 'merge'); };
+    modal.querySelector('#replaceBtn').onclick = () => {
+      closeModal(modal);
+      showConfirm(`Replace all ${state.items.length} existing item(s)?`, 'Replace', () => doImport(data, 'replace'));
+    };
+  } catch (err) {
+    toast('Invalid JSON file', 'error');
+    console.error(err);
+  }
+};
+
+async function doImport(data, mode) {
+  if (mode === 'replace') {
+    state.items = [];
+    state.photoCache = {};
+    await clearAllPhotos();
+  }
+  const existingIds = new Set(state.items.map(i=>i.id));
+  let added = 0, skipped = 0;
+  for (const it of data.items) {
+    if (mode === 'merge' && existingIds.has(it.id)) { skipped++; continue; }
+    if (!it.id) it.id = uid();
+    if (!it.photoIds) it.photoIds = [];
+    if (!it.createdAt) it.createdAt = new Date().toISOString();
+    if (!it.updatedAt) it.updatedAt = it.createdAt;
+    if (!it.status) it.status = 'pending';
+    if (!it.priority) it.priority = 'Medium';
+    state.items.push(it);
+    added++;
+  }
+  if (data.photos && typeof data.photos === 'object') {
+    for (const [pid, dataUrl] of Object.entries(data.photos)) {
+      await putPhoto(pid, dataUrl);
+      state.photoCache[pid] = dataUrl;
+    }
+  }
+  saveItems();
+  updateCategoryDropdown();
+  renderCategoryChips();
+  renderMain();
+  toast(`Imported ${added} item(s)${skipped?`, skipped ${skipped}`:''}`, 'success');
+}
+
+// ---------- SHARE AS IMAGE ----------
+$('#shareBtn').onclick = async () => {
+  const target = document.getElementById('app');
+  toast('Capturing...');
+  const restore = [];
+  try {
+    // Temporarily hide interactive-only chrome
+    const hide = ['#tabBar'];
+    hide.forEach(sel => {
+      const el = document.querySelector(sel);
+      if (el) { restore.push([el, el.style.display]); el.style.display = 'none'; }
+    });
+    const scrollY = window.scrollY;
+    window.scrollTo(0, 0);
+    await new Promise(r => setTimeout(r, 60));
+    const canvas = await html2canvas(target, {
+      useCORS: true, scale: 2, backgroundColor: state.settings.theme === 'dark' ? '#0f172a' : '#f3f4f6',
+      windowWidth: target.scrollWidth, windowHeight: target.scrollHeight,
+      height: target.scrollHeight
+    });
+    window.scrollTo(0, scrollY);
+    restore.forEach(([el, d]) => el.style.display = d);
+
+    const dataUrl = canvas.toDataURL('image/png');
+    const modal = openModal(`
+      <div class="modal-header"><h2>Share Preview</h2><button class="icon-btn" data-close>×</button></div>
+      <div style="padding:16px;text-align:center">
+        <img src="${dataUrl}" style="max-width:100%;border-radius:10px;box-shadow:var(--shadow-md)" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" data-close>Close</button>
+        ${navigator.share?`<button class="btn-primary" id="nativeShare">Share</button>`:''}
+        <button class="btn-primary" id="downloadImg">Download</button>
+      </div>
+    `, { wide: true });
+    modal.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal(modal));
+    modal.querySelector('#downloadImg').onclick = () => {
+      const a = document.createElement('a');
+      a.href = dataUrl; a.download = `purchase-tracker-${Date.now()}.png`;
+      a.click();
+      toast('Image downloaded', 'success');
+    };
+    if (navigator.share) {
+      modal.querySelector('#nativeShare').onclick = async () => {
+        try {
+          const blob = await (await fetch(dataUrl)).blob();
+          const file = new File([blob], 'purchase-tracker.png', { type:'image/png' });
+          await navigator.share({ files: [file], title: 'My Purchase Tracker' });
+        } catch(e) { toast('Share cancelled', 'error'); }
+      };
+    }
+  } catch (err) {
+    restore.forEach(([el, d]) => el.style.display = d);
+    toast('Failed to capture', 'error');
+    console.error(err);
+  }
+};
+
+// ---------- BACKUP BANNER ----------
+function updateBackupBanner() {
+  const b = $('#backupBanner');
+  if (state.items.length === 0) { b.classList.add('hidden'); return; }
+  const last = state.settings.lastExport ? new Date(state.settings.lastExport) : null;
+  const days = last ? (Date.now() - last.getTime()) / 86400000 : Infinity;
+  if (days > 30) b.classList.remove('hidden');
+  else b.classList.add('hidden');
+}
+
+// ---------- FILTERS WIRING ----------
+$('#searchInput').addEventListener('input', debounce(e => {
+  state.filters.search = e.target.value;
+  showClearBtn();
+  renderMain();
+}, 200));
+$('#categoryFilter').addEventListener('change', e => { state.filters.category = e.target.value; showClearBtn(); renderMain(); });
+$('#statusFilter').addEventListener('change', e => { state.filters.status = e.target.value; showClearBtn(); renderMain(); });
+$('#priorityFilter').addEventListener('change', e => { state.filters.priority = e.target.value; showClearBtn(); renderMain(); });
+$('#sortFilter').addEventListener('change', e => { state.filters.sort = e.target.value; renderMain(); });
+$('#clearFiltersBtn').onclick = () => {
+  state.filters = { search:'', category:'all', status:'all', priority:'all', sort:'newest' };
+  $('#searchInput').value = '';
+  $('#categoryFilter').value = 'all';
+  $('#statusFilter').value = 'all';
+  $('#priorityFilter').value = 'all';
+  $('#sortFilter').value = 'newest';
+  showClearBtn();
+  renderMain();
+};
+function showClearBtn() {
+  const active = state.filters.search || state.filters.category!=='all' || state.filters.status!=='all' || state.filters.priority!=='all';
+  $('#clearFiltersBtn').classList.toggle('hidden', !active);
+}
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+// ---------- TAB WIRING ----------
+$$('#tabBar .tab-btn').forEach(btn => btn.onclick = () => {
+  state.activeTab = btn.dataset.tab;
+  $$('#tabBar .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+  state.selected.clear(); updateBulkBar();
+  renderMain();
+});
+
+// ---------- HEADER BUTTONS ----------
+$('#addBtn').onclick = () => openEditModal();
+$('#themeBtn').onclick = toggleTheme;
+
+// ---------- INIT ----------
+async function init() {
+  loadLocal();
+  applyTheme();
+  try { state.photoCache = await loadAllPhotos(); } catch(e) { console.warn('Photo load failed', e); }
+  updateCategoryDropdown();
+  renderMain();
+  updateBackupBanner();
+  showClearBtn();
+  // refresh backup banner every hour
+  setInterval(updateBackupBanner, 3600000);
+}
+init();
+</script>
+</body>
+</html>
